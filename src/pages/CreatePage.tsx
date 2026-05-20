@@ -196,12 +196,12 @@ function ColorPicker({ value, onChange }: { value: string; onChange: (v: string)
 }
 
 // ─── Greeting animation variants ────────────────────────────────────────────
-const GREETING_ANIMS: { id: GreetingAnim; label: string }[] = [
-  { id: "none",        label: "없음" },
-  { id: "fade",        label: "페이드" },
-  { id: "slide-up",    label: "슬라이드↑" },
-  { id: "slide-left",  label: "슬라이드←" },
-  { id: "zoom",        label: "줌인" },
+const GREETING_ANIMS: { id: GreetingAnim; label: string; icon: string }[] = [
+  { id: "none",       label: "없음",    icon: "✕" },
+  { id: "fade",       label: "페이드",  icon: "✦" },
+  { id: "slide-up",   label: "위로",    icon: "↑" },
+  { id: "slide-left", label: "왼쪽",    icon: "←" },
+  { id: "zoom",       label: "줌인",    icon: "🔍" },
 ];
 const GREETING_ANIM_VARIANTS = {
   none:          { hidden: {},                           visible: {} },
@@ -351,6 +351,10 @@ export default function CreatePage() {
 
   const [coverImage, setCoverImage]         = useState(DEMO_COVER_IMAGES[0]);
   const [coverImage2, setCoverImage2]       = useState(DEMO_COVER_IMAGES[1]);
+  const [cropOpen, setCropOpen]             = useState(false);
+  const [coverPosX, setCoverPosX]           = useState(50);
+  const [coverPosY, setCoverPosY]           = useState(50);
+  const [coverZoom, setCoverZoom]           = useState(1.0);
   const [motionType, setMotionType]         = useState<MotionType>("zoom-in");
   const [showGradient, setShowGradient]     = useState(true);
   const [gradientDir, setGradientDir]       = useState<GradientDir>("bottom");
@@ -373,6 +377,7 @@ export default function CreatePage() {
   const [greetingMsg, setGreetingMsg]       = useState("서로가 서로에게 세상 전부가 되어\n새로운 시작의 문을 열려 합니다.\n저희의 시작을 따뜻하게 축복해 주세요.");
   const [greetingBgPos, setGreetingBgPos]   = useState<GreetingBgPos>("top");
   const [greetingAnim, setGreetingAnim]     = useState<GreetingAnim>("fade");
+  const [greetingAnimKey, setGreetingAnimKey] = useState(0);
 
   const [basicInfoTitle, setBasicInfoTitle]   = useState("우리의 소개");
   const [groomFirst, setGroomFirst]           = useState(true);
@@ -410,8 +415,7 @@ export default function CreatePage() {
   const [rsvpEnabled]                       = useState(true);
 
   const [locationTitle, setLocationTitle]   = useState("오시는 길");
-  const [lat, setLat]                       = useState("37.5665");
-  const [lng, setLng]                       = useState("126.9780");
+
   const [subwayInfo, setSubwayInfo]         = useState("1호선 시청역 2번 출구 도보 5분");
   const [busInfo, setBusInfo]               = useState("간선버스 103, 401 / 시청앞 하차");
   const [carInfo, setCarInfo]               = useState("강남 방면: 남산 1호 터널 → 을지로 → 시청");
@@ -481,6 +485,7 @@ export default function CreatePage() {
 
   const replayMotion = useCallback(() => setMotionKey((k) => k + 1), []);
   const handleSelectMotion = (m: MotionType) => { setMotionType(m); setMotionKey((k) => k + 1); };
+  const handleSelectGreetingAnim = (a: GreetingAnim) => { setGreetingAnim(a); setGreetingAnimKey((k) => k + 1); };
   const motionCfg     = MOTIONS.find((m) => m.type === motionType)!;
   const gradientClass = GRADIENT_MAP[`${gradientDir}-${gradientTone}`] ?? GRADIENT_MAP["bottom-medium"];
   const fontStyle     = FONT_OPTIONS.find((f) => f.id === fontFamily)?.style ?? {};
@@ -504,6 +509,12 @@ export default function CreatePage() {
   const ceremonySubtitleMap = { ko: "예식 정보", en: "Date & Venue", ja: "式場案内", zh: "婚礼信息" };
 
   const imgFilter = `brightness(${brightness}) contrast(${contrast}) saturate(${saturation}) grayscale(${grayscale})`;
+  const coverImgStyle: React.CSSProperties = {
+    filter: imgFilter,
+    objectPosition: `${coverPosX}% ${coverPosY}%`,
+    transform: coverZoom !== 1 ? `scale(${coverZoom})` : undefined,
+    transformOrigin: `${coverPosX}% ${coverPosY}%`,
+  };
 
   const handlePublish = async () => {
     setSubmitting(true);
@@ -553,7 +564,7 @@ export default function CreatePage() {
                   <>
                     <AnimatePresence mode="wait">
                       <motion.div key={motionKey} initial={motionCfg.initial} animate={{ scale: 1, x: 0, y: 0 }} transition={{ duration: 2.5, ease: [0.22, 1, 0.36, 1] }} className="absolute inset-0">
-                        <img src={coverImage} alt="cover" className="absolute inset-0 w-full h-full object-cover" style={{ filter: imgFilter }} />
+                        <img src={coverImage} alt="cover" className="absolute inset-0 w-full h-full object-cover" style={coverImgStyle} />
                       </motion.div>
                     </AnimatePresence>
                     {showGradient && <div className={`absolute inset-0 ${gradientClass} z-10`} />}
@@ -574,7 +585,7 @@ export default function CreatePage() {
                     <AnimatePresence mode="wait">
                       <motion.div key={motionKey} initial={motionCfg.initial} animate={{ scale: 1, x: 0, y: 0 }} transition={{ duration: 2.5, ease: [0.22, 1, 0.36, 1] }}
                         className="absolute" style={{ left: 0, top: "6%", width: "65%", height: "88%", overflow: "hidden" }}>
-                        <img src={coverImage} alt="cover" className="absolute inset-0 w-full h-full object-cover" style={{ filter: imgFilter }} />
+                        <img src={coverImage} alt="cover" className="absolute inset-0 w-full h-full object-cover" style={coverImgStyle} />
                         {showGradient && <div className={`absolute inset-0 ${gradientClass}`} />}
                       </motion.div>
                     </AnimatePresence>
@@ -607,7 +618,7 @@ export default function CreatePage() {
 
                 {/* 커버 썸네일 */}
                 <div className="relative flex-shrink-0 z-10" style={{ height: 190 }}>
-                  <img src={coverImage} alt="cover" className="absolute inset-0 w-full h-full object-cover" style={{ filter: imgFilter }} />
+                  <img src={coverImage} alt="cover" className="absolute inset-0 w-full h-full object-cover" style={coverImgStyle} />
                   {showGradient && <div className={`absolute inset-0 ${gradientClass}`} />}
                   <div className="absolute inset-x-0 bottom-8 z-10 text-center px-4">
                     <p className="tracking-widest text-[12px]" style={{ color: coverTextColor, ...fontStyle }}>{groomName} ♥ {brideName}</p>
@@ -626,10 +637,9 @@ export default function CreatePage() {
 
                 
                 <motion.div
-                  variants={{
-                    hidden:   GREETING_ANIM_VARIANTS[greetingAnim].hidden,
-                    visible:  { ...GREETING_ANIM_VARIANTS[greetingAnim].visible, transition: { duration: 1.1, ease: [0.16, 1, 0.3, 1] } },
-                  }}
+                  key={greetingAnimKey}
+                  initial={GREETING_ANIM_VARIANTS[greetingAnim].hidden}
+                  animate={{ ...GREETING_ANIM_VARIANTS[greetingAnim].visible, transition: { duration: 1.1, ease: [0.22, 1, 0.36, 1] } }}
                   className="relative z-10 px-4 py-8 text-center"
                 >
                   <p className="text-[9px] mb-1" style={{ color: fontColor + "88" }}>✦ ✦ ✦</p>
@@ -794,6 +804,7 @@ export default function CreatePage() {
                     <p className="text-[7px] tracking-[0.3em] uppercase mb-0.5" style={{ color: fontColor, opacity: 0.45 }}>Location</p>
                     <p className="text-[11px] font-semibold" style={{ color: fontColor }}>{locationTitle}</p>
                   </div>
+                  
                   {address && <p className="text-[7px] text-center mb-2" style={{ color: fontColor, opacity: 0.6 }}>{address}</p>}
                   {/* 카카오 지도 */}
                   <div className="rounded-xl overflow-hidden mb-2">
@@ -1021,6 +1032,60 @@ export default function CreatePage() {
     <>
       <ToastBanner message={toast} visible={toastVisible} />
 
+      {/* 이미지 위치·크기 조정 모달 */}
+      {cropOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center" onClick={() => setCropOpen(false)}>
+          <div className="bg-white rounded-2xl p-6 w-80 shadow-2xl flex flex-col gap-5" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <p className="font-semibold text-gray-800">이미지 위치 · 크기 조정</p>
+              <button onClick={() => setCropOpen(false)} className="text-gray-400 hover:text-gray-600"><X size={18} /></button>
+            </div>
+
+            {/* 미리보기 */}
+            <div className="relative w-full rounded-xl overflow-hidden" style={{ height: 160 }}>
+              <img
+                src={coverImage}
+                alt="preview"
+                className="absolute inset-0 w-full h-full object-cover"
+                style={{
+                  objectPosition: `${coverPosX}% ${coverPosY}%`,
+                  transform: coverZoom !== 1 ? `scale(${coverZoom})` : undefined,
+                  transformOrigin: `${coverPosX}% ${coverPosY}%`,
+                }}
+              />
+            </div>
+
+            {/* 슬라이더 */}
+            <div className="flex flex-col gap-4">
+              <label className="flex flex-col gap-1.5">
+                <span className="text-xs text-gray-500 flex justify-between"><span>좌우 위치</span><span className="text-gray-400">{coverPosX}%</span></span>
+                <input type="range" min={0} max={100} step={1} value={coverPosX} onChange={(e) => setCoverPosX(Number(e.target.value))} className="w-full accent-pink-400" />
+              </label>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-xs text-gray-500 flex justify-between"><span>상하 위치</span><span className="text-gray-400">{coverPosY}%</span></span>
+                <input type="range" min={0} max={100} step={1} value={coverPosY} onChange={(e) => setCoverPosY(Number(e.target.value))} className="w-full accent-pink-400" />
+              </label>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-xs text-gray-500 flex justify-between"><span>확대</span><span className="text-gray-400">{coverZoom.toFixed(1)}x</span></span>
+                <input type="range" min={1} max={2} step={0.05} value={coverZoom} onChange={(e) => setCoverZoom(Number(e.target.value))} className="w-full accent-pink-400" />
+              </label>
+            </div>
+
+            <div className="flex gap-2">
+              <button
+                onClick={() => { setCoverPosX(50); setCoverPosY(50); setCoverZoom(1); }}
+                className="flex-1 py-2 rounded-xl border border-gray-200 text-xs text-gray-500 hover:bg-gray-50 transition-colors"
+              >초기화</button>
+              <button
+                onClick={() => setCropOpen(false)}
+                className="flex-1 py-2 rounded-xl text-xs font-semibold text-white transition-colors"
+                style={{ backgroundColor: EDITOR_PINK }}
+              >완료</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {lightboxIdx !== null && (
         <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center" onClick={() => setLightboxIdx(null)}>
           <button className="absolute top-4 right-4 text-white/60 hover:text-white"><X size={24} /></button>
@@ -1145,11 +1210,11 @@ export default function CreatePage() {
                       </SectionBlock>
 
                       <SectionBlock title="커버 이미지 선택">
-                        <p className="text-sm text-gray-500">커버 대표 이미지(최대 2장)</p>
+                        <p className="text-sm text-gray-500">커버 대표 이미지</p>
                         <div className="flex gap-5">
                           <div className="relative rounded-2xl overflow-hidden flex-shrink-0 cursor-pointer group" style={{ width: 280, height: 340 }}
                             onClick={() => coverInput1Ref.current?.click()}>
-                            <img src={coverImage} alt="cover" className="absolute inset-0 w-full h-full object-cover" style={{ filter: imgFilter }} />
+                            <img src={coverImage} alt="cover" className="absolute inset-0 w-full h-full object-cover" style={coverImgStyle} />
                             <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
                               <div className="opacity-0 group-hover:opacity-100 bg-white/90 rounded-xl px-3 py-2 flex items-center gap-2 text-xs font-medium text-gray-700 transition-opacity">
                                 <ImageIcon size={13} /> 사진 변경
@@ -1164,15 +1229,25 @@ export default function CreatePage() {
                               </div>
                             </div>
                             <div className="absolute bottom-3 left-3 flex gap-2 z-10" onClick={(e) => e.stopPropagation()}>
-                              {[
-                                { icon: RotateCcw, label: "rotate" },
-                                { icon: Crop, label: "crop" },
-                              ].map(({ icon: Icon, label }) => (
-                                <button key={label} className="w-9 h-9 bg-white rounded-xl flex items-center justify-center shadow-md hover:bg-gray-50 transition-colors">
-                                  <Icon size={15} className="text-gray-700" />
-                                </button>
-                              ))}
-                              <button onClick={() => setCoverImage(DEMO_COVER_IMAGES[0])} className="w-9 h-9 bg-white rounded-xl flex items-center justify-center shadow-md hover:bg-gray-50 transition-colors">
+                              <button
+                                onClick={() => { setBrightness(1); setContrast(1); setSaturation(1); setGrayscale(0); setCoverPosX(50); setCoverPosY(50); setCoverZoom(1); }}
+                                className="w-9 h-9 bg-white rounded-xl flex items-center justify-center shadow-md hover:bg-gray-50 transition-colors"
+                                title="이미지 초기화"
+                              >
+                                <RotateCcw size={15} className="text-gray-700" />
+                              </button>
+                              <button
+                                onClick={() => setCropOpen(true)}
+                                className="w-9 h-9 bg-white rounded-xl flex items-center justify-center shadow-md hover:bg-gray-50 transition-colors"
+                                title="이미지 위치/크기 조정"
+                              >
+                                <Crop size={15} className="text-gray-700" />
+                              </button>
+                              <button
+                                onClick={() => { setCoverImage(DEMO_COVER_IMAGES[0]); setCoverPosX(50); setCoverPosY(50); setCoverZoom(1); setBrightness(1); setContrast(1); setSaturation(1); setGrayscale(0); }}
+                                className="w-9 h-9 bg-white rounded-xl flex items-center justify-center shadow-md hover:bg-gray-50 transition-colors"
+                                title="이미지 삭제"
+                              >
                                 <Trash2 size={15} style={{ color: EDITOR_PINK }} />
                               </button>
                             </div>
@@ -1194,7 +1269,7 @@ export default function CreatePage() {
                             <AdjSlider label="대조(contrast)"    value={contrast}    onChange={setContrast}    min={0} max={2} step={0.01} />
                             <AdjSlider label="채도(Saturation)"  value={saturation}  onChange={setSaturation}  min={0} max={2} step={0.01} />
                             <AdjSlider label="명도(grayscale)"   value={grayscale}   onChange={setGrayscale}   min={0} max={1} step={0.01} />
-                            <AdjSlider label="온도(temperature)" value={temperature} onChange={setTemperature} min={-1} max={1} step={0.01} />
+                            
                           </div>
                         </div>
 
@@ -1457,13 +1532,14 @@ export default function CreatePage() {
                           {GREETING_ANIMS.map((a) => (
                             <button
                               key={a.id}
-                              onClick={() => setGreetingAnim(a.id)}
-                              className="py-2.5 rounded-xl text-xs font-medium border-2 transition-all"
+                              onClick={() => handleSelectGreetingAnim(a.id)}
+                              className="flex flex-col items-center gap-1.5 py-3 rounded-xl border-2 text-xs font-medium transition-all"
                               style={greetingAnim === a.id
                                 ? { borderColor: EDITOR_PINK, backgroundColor: EDITOR_PINK_BG, color: EDITOR_PINK }
                                 : { borderColor: "#E5E7EB", color: "#6B7280" }}
                             >
-                              {a.label}
+                              <span className="text-base">{a.icon}</span>
+                              <span>{a.label}</span>
                             </button>
                           ))}
                         </div>
@@ -1630,16 +1706,7 @@ export default function CreatePage() {
                               </div>
                             ))}
                           </div>
-                          <div className="flex flex-col gap-2 pt-2">
-                            <label className="flex items-center gap-2 cursor-pointer">
-                              <input type="checkbox" checked={showParentContact} onChange={(e) => setShowParentContact(e.target.checked)} className="w-4 h-4 rounded" style={{ accentColor: EDITOR_PINK }} />
-                              <span className="text-sm text-gray-700">연락처 추가</span>
-                            </label>
-                            <label className="flex items-center gap-2 cursor-pointer">
-                              <input type="checkbox" checked={showTitleEdit} onChange={(e) => setShowTitleEdit(e.target.checked)} className="w-4 h-4 rounded" style={{ accentColor: EDITOR_PINK }} />
-                              <span className="text-sm text-gray-700">호칭 수정</span>
-                            </label>
-                          </div>
+                      
                         </SectionBlock>
                       )}
                     </>
@@ -1692,10 +1759,7 @@ export default function CreatePage() {
 
                       {/* 예식 기본정보 */}
                       <SectionBlock title="예식 기본정보">
-                        <div className="grid grid-cols-2 gap-3">
-                          <div className="flex flex-col gap-1"><label className="text-xs text-gray-500">예식 장소</label><input className={inputCls} value={venueName} onChange={(e) => setVenueName(e.target.value)} /></div>
-                          <div className="flex flex-col gap-1"><label className="text-xs text-gray-500">세부 장소</label><input className={inputCls} value={hallName} onChange={(e) => setHallName(e.target.value)} /></div>
-                        </div>
+                      
                         <div className="flex flex-col gap-1">
                           <label className="text-xs text-gray-500">식장 주소</label>
                           <div className="flex gap-2">
@@ -1758,52 +1822,7 @@ export default function CreatePage() {
                         </div>
                       </SectionBlock>
 
-                      {/* 지도 표시 정보 */}
-                      <SectionBlock title="지도 표시 정보">
-                        <div>
-                          <p className="text-xs text-gray-500 mb-2.5">지도 마커 선택</p>
-                          <div className="flex gap-6">
-                            {[{ val: false, label: "기본 마커" }, { val: true, label: "커스텀 마커" }].map(({ val, label }) => (
-                              <button key={label} onClick={() => setUseCustomMarker(val)} className="flex items-center gap-2">
-                                <div className="w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all"
-                                  style={useCustomMarker === val ? { borderColor: EDITOR_PINK } : { borderColor: "#D1D5DB" }}>
-                                  {useCustomMarker === val && <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: EDITOR_PINK }} />}
-                                </div>
-                                <span className="text-sm text-gray-700">{label}</span>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                        {useCustomMarker && (
-                          <>
-                            <div className="flex items-start gap-2 p-3 rounded-xl" style={{ backgroundColor: "#EFF6FF" }}>
-                              <span className="text-blue-400 flex-shrink-0 font-medium text-sm">ℹ</span>
-                              <p className="text-xs text-blue-600">미리보기 위치가 맞지 않을 경우 지도 잠금 해제 후 핀을 드래그하여 원하는 위치로 이동시킬 수 있습니다.</p>
-                            </div>
-                            <div className="flex flex-col gap-1">
-                              <label className="text-xs text-gray-500">마커 타이틀 입력</label>
-                              <input className={inputCls} value={markerTitle} onChange={(e) => setMarkerTitle(e.target.value)} placeholder="예) 한지호 ❤ 김지우" />
-                            </div>
-                            <div className="flex flex-col gap-2">
-                              <label className="text-xs text-gray-500">마커 아이콘 선택</label>
-                              <div className="flex gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: "none" }}>
-                                {["🍭","💝","🌸","❤️","🎁","💒","🥂"].map((icon, i) => (
-                                  <button key={i} onClick={() => setMarkerIconIdx(i)}
-                                    className="relative w-16 h-16 rounded-2xl border-2 flex-shrink-0 flex items-center justify-center text-2xl transition-all"
-                                    style={markerIconIdx === i ? { borderColor: "#111", backgroundColor: "#F5F5F5" } : { borderColor: "#E5E7EB", backgroundColor: "white" }}>
-                                    {icon}
-                                    {markerIconIdx === i && (
-                                      <div className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-gray-900 flex items-center justify-center">
-                                        <Check size={10} className="text-white" />
-                                      </div>
-                                    )}
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-                          </>
-                        )}
-                      </SectionBlock>
+                     
                     </>
                   )}
 

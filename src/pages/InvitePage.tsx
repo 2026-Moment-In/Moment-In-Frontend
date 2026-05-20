@@ -6,6 +6,7 @@ import { useInviteStore } from "../store/inviteStore";
 import { useAuthStore } from "../store/authStore";
 import KakaoLoginModal from "../components/common/KakaoLoginModal";
 import KakaoMap from "../components/common/KakaoMap";
+import AnimatedSection from "../components/common/AnimatedSection";
 import type { MotionType } from "../types";
 
 type MotionInitial = { scale?: number; x?: string; y?: string };
@@ -115,26 +116,30 @@ export default function InvitePage() {
         </section>
 
         <section className="py-20 px-6 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.8 }}
-            className="flex flex-col items-center gap-6 max-w-sm mx-auto"
-          >
-            <div className="divider-ornament w-40 text-xs" style={{ color: t.accent }}>✦</div>
-            <div className="flex flex-col gap-1 text-sm" style={{ color: t.text }}>
-              <p className="font-medium">{couple.groomFamily}</p>
-              <p className="font-medium">{couple.brideFamily}</p>
-            </div>
-            <p className="font-serif text-2xl" style={{ color: t.text }}>
-              {couple.groomName} · {couple.brideName}
-            </p>
-            <p className="text-sm leading-loose whitespace-pre-line" style={{ color: t.text, opacity: 0.75 }}>
-              {couple.message}
-            </p>
-            <div className="divider-ornament w-40 text-xs" style={{ color: t.accent }}>✦</div>
-          </motion.div>
+          <div className="flex flex-col items-center gap-6 max-w-sm mx-auto">
+            <AnimatedSection direction="fade" delay={0}>
+              <div className="divider-ornament w-40 text-xs" style={{ color: t.accent }}>✦</div>
+            </AnimatedSection>
+            <AnimatedSection direction="up" delay={0.15}>
+              <div className="flex flex-col gap-1 text-sm" style={{ color: t.text }}>
+                <p className="font-medium">{couple.groomFamily}</p>
+                <p className="font-medium">{couple.brideFamily}</p>
+              </div>
+            </AnimatedSection>
+            <AnimatedSection direction="up" delay={0.3}>
+              <p className="font-serif text-2xl" style={{ color: t.text }}>
+                {couple.groomName} · {couple.brideName}
+              </p>
+            </AnimatedSection>
+            <AnimatedSection direction="up" delay={0.45}>
+              <p className="text-sm leading-loose whitespace-pre-line" style={{ color: t.text, opacity: 0.75 }}>
+                {couple.message}
+              </p>
+            </AnimatedSection>
+            <AnimatedSection direction="fade" delay={0.6}>
+              <div className="divider-ornament w-40 text-xs" style={{ color: t.accent }}>✦</div>
+            </AnimatedSection>
+          </div>
         </section>
 
         {/* 오시는 길 */}
@@ -159,9 +164,13 @@ export default function InvitePage() {
               transition={{ duration: 0.6 }}
               className="text-center"
             >
-              <p className="text-sm font-medium mb-0.5" style={{ color: t.text }}>{couple.venueAddress}</p>
-              {couple.venueDetail && (
-                <p className="text-xs" style={{ color: t.text, opacity: 0.6 }}>{couple.venue}, {couple.venueDetail}</p>
+              {couple.venue && (
+                <p className="text-sm font-semibold mb-0.5" style={{ color: t.text }}>
+                  {couple.venue}{couple.venueDetail ? `, ${couple.venueDetail}` : ""}
+                </p>
+              )}
+              {couple.venueAddress && (
+                <p className="text-xs" style={{ color: t.text, opacity: 0.6 }}>{couple.venueAddress}</p>
               )}
             </motion.div>
 

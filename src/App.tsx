@@ -7,6 +7,10 @@ import TemplatesPage from "./pages/TemplatesPage";
 import InvitePage from "./pages/InvitePage";
 import RsvpPage from "./pages/RsvpPage";
 import AdminLivePage from "./pages/AdminLivePage";
+import EditorPage from "./pages/EditorPage";
+import QR from "./pages/QR";
+import QRview from "./pages/QRview";
+import ShowQR from "./pages/showQR";
 
 export default function App() {
   return (
@@ -21,6 +25,10 @@ export default function App() {
         <Route path="/rsvp/:code" element={<RsvpPage />} />
         <Route path="/event/:code" element={<Navigate to="/" replace />} />
         <Route path="/admin/live" element={<AdminLivePage />} />
+        <Route path="/editor" element={<EditorPage />} />
+        <Route path="/qr/:code" element={<QR />} />
+        <Route path="/qrview/:code" element={<QRview />} />
+        <Route path="/show/:code" element={<ShowQR />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

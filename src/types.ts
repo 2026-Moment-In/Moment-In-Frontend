@@ -112,3 +112,44 @@ export const COLOR_PRESETS: Record<ColorPreset, Omit<ColorTheme, "preset">> = {
   ocean:   { bg: "#eff5f8", text: "#1a2f3a", accent: "#6a9eb5", button: "#2a5f7a", buttonText: "#ffffff" },
   forest:  { bg: "#ede8e0", text: "#2a2218", accent: "#7a6a4a", button: "#4a3a28", buttonText: "#ffffff" },
 };
+
+// ─── Wedding / Gallery / Guestbook (shared with backend) ─────────────────────
+
+export type Wedding = {
+  id: string;
+  admin_id?: string;
+  theme_code?: string;
+  wedding_date?: string;
+  location_name?: string;
+  location_address?: string;
+  status?: string;
+  created_at?: string;
+  admin?: {
+    display_name?: string;
+  };
+};
+
+export type Photo = {
+  id: string;
+  wedding_id?: string;
+  user_id?: string;
+  image_url: string;
+  like_count: number;
+  is_hidden?: boolean;
+  created_at?: string;
+  user?: {
+    display_name?: string;
+  };
+};
+
+export type Guestbook = {
+  id: string;
+  wedding_id?: string;
+  user_id?: string;
+  message: string;
+  is_hidden?: boolean;
+  created_at?: string;
+  user?: {
+    display_name?: string;
+  };
+};
